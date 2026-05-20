@@ -1,0 +1,111 @@
+version: "3.9"
+
+networks:
+  netexp:
+    driver: bridge
+
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    networks:
+      - netexp
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    networks:
+      - netexp
+    # NET_ADMIN + NET_RAW allow nmap TCP/ICMP scanning.
+    # NOTE: ARP scanning (requires L2 / host network) is a Linux-only feature.
+    # On Linux you can add `network_mode: host` here and replace redis/playwright
+    # hostnames below with 127.0.0.1 if you need ARP scanning.
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    environment:
+      - FLASK_ENV=production
+      - SECRET_KEY=${SECRET_KEY:-change-me-in-production}
+      - DATABASE_URL=sqlite:////app/data/network_explorer.db
+      - REDIS_URL=redis://redis:6379/0
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+      - OUI_FILE=/app/oui.txt
+      - PLAYWRIGHT_URL=http://playwright:3001
+      - HTTP_PORTS=${HTTP_PORTS:-80,443,8080,8443,8000,8888}
+      - SCAN_CONCURRENCY=${SCAN_CONCURRENCY:-50}
+    volumes:
+      - backend_data:/app/data
+      - ./backend/oui.txt:/app/oui.txt:ro
+    ports:
+      - "5000:5000"
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/api/scans/"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+
+  celery:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    networks:
+      - netexp
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    environment:
+      - DATABASE_URL=sqlite:////app/data/network_explorer.db
+      - REDIS_URL=redis://redis:6379/0
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+      - OUI_FILE=/app/oui.txt
+      - PLAYWRIGHT_URL=http://playwright:3001
+    volumes:
+      - backend_data:/app/data
+      - ./backend/oui.txt:/app/oui.txt:ro
+    depends_on:
+      redis:
+        condition: service_healthy
+    command: ["celery", "-A", "celery_worker.celery", "worker", "--loglevel=info", "--concurrency=4"]
+
+  playwright:
+    build:
+      context: ./playwright
+    restart: unless-stopped
+    networks:
+      - netexp
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+
+  frontend:
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    networks:
+      - netexp
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  backend_data:

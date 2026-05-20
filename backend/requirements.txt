@@ -1,0 +1,13 @@
+flask==3.0.3
+flask-cors==4.0.1
+flask-socketio==5.3.6
+flask-sqlalchemy==3.0.5
+sqlalchemy==1.4.52
+celery==5.3.6
+redis==5.0.4
+python-nmap==0.7.1
+requests==2.31.0
+beautifulsoup4==4.12.3
+lxml==5.2.1
+eventlet==0.36.1
+gunicorn==22.0.0

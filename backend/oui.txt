@@ -1,0 +1,26 @@
+# IEEE OUI Database - Abbreviated sample
+# Full database: https://standards-oui.ieee.org/oui/oui.txt
+# Format: PREFIX (hex)    Vendor Name
+# Download the full file and place it here before building.
+# The backend will warn if this file is missing or empty.
+00-00-0C   (hex)    Cisco Systems, Inc
+00-1A-2B   (hex)    Cisco Systems, Inc
+00-50-56   (hex)    VMware, Inc.
+00-0C-29   (hex)    VMware, Inc.
+00-50-F2   (hex)    Microsoft Corporation
+00-15-5D   (hex)    Microsoft Corporation
+00-1C-42   (hex)    Parallels, Inc.
+08-00-27   (hex)    PCS Systemtechnik GmbH (VirtualBox)
+00-1C-B3   (hex)    Apple, Inc.
+00-26-B9   (hex)    Dell Inc.
+00-1E-C9   (hex)    Dell Inc.
+00-1B-21   (hex)    Intel Corporate
+B8-27-EB   (hex)    Raspberry Pi Foundation
+DC-A6-32   (hex)    Raspberry Pi Trading Ltd
+E4-5F-01   (hex)    Raspberry Pi Trading Ltd
+24-4C-E3   (hex)    HUAWEI TECHNOLOGIES CO.,LTD
+00-18-82   (hex)    HUAWEI TECHNOLOGIES CO.,LTD
+00-E0-4C   (hex)    Realtek Semiconductor Corp.
+00-50-B6   (hex)    Good Way Technology Co., Ltd
+24-A0-74   (hex)    Samsung Electronics Co.,Ltd
+50-32-37   (hex)    Samsung Electronics Co.,Ltd
